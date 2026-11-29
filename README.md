@@ -24,7 +24,7 @@ Plataforma integral de **Email Marketing Masivo y Analítica de Campañas** desa
 
 - **Cola de Envío Persistente en PostgreSQL:** Las campañas se registran en base de datos antes de procesarse. Si el servidor o VPS se reinicia a mitad de una campaña, el worker retoma automáticamente el envío desde el último destinatario pendiente.
 - **Protección de Cuenta SMTP (Rate Limiting & Jitter):** Control de cuota móvil de 24 horas (máx. 1,850 correos/24h), pausas aleatorias entre correos (*jitter*), enfriamiento automático por lotes cada 100 envíos y pausa de seguridad ante alertas de Google SMTP.
-- **Tracking Automático de Enlaces:** Reescritura dinámica de todas las etiquetas `<a>` del HTML mediante **Cheerio**, asociando cada clic al destinatario, campaña y nombre del enlace/director.
+- **Tracking Automático de Enlaces:** Reescritura dinámica de todas las etiquetas `<a>` del HTML mediante **Cheerio**, asociando cada clic al destinatario, campaña y nombre del enlace.
 - **Filtro Anti-Bots de Seguridad:** Detección de escáneres corporativos (*Microsoft SafeLinks, Mimecast, Proofpoint, Barracuda, Office365, etc.*) y bloqueo de peticiones `HEAD` o doble clic robótico (*debounce* de 3 segundos) para garantizar métricas 100% humanas.
 - **Lectura Automática de Rebotes vía IMAP:** Conexión directa a la bandeja de entrada (`ImapFlow`) para detectar reportes de `mailer-daemon` / `postmaster` y traducir códigos técnicos SMTP (`5.1.1`, `5.2.2`, `5.7.1`, etc.) a diagnósticos claros en español.
 - **Gestión de Bajas (RFC 8058 One-Click Unsubscribe):** Inclusión automática de pie de baja y cabeceras `List-Unsubscribe` y `List-Unsubscribe-Post`. Los usuarios dados de baja se excluyen automáticamente de futuros envíos.
@@ -145,7 +145,7 @@ Cuando un correo es aceptado inicialmente por el servidor SMTP pero luego rebota
 
 1. Al solicitar la descarga del reporte de envíos (`GET /api/reporte-envios`), el servidor abre una conexión segura a `imap.gmail.com:993`.
 2. Busca en `INBOX` los mensajes de los últimos 7 días provenientes de `mailer-daemon`, `postmaster` o con asuntos como `Delivery Status Notification`, `Undelivered Mail` o `No se ha podido entregar`.
-3. Analiza el código fuente de los últimos 200 mensajes de rebote, identifica la campaña correspondiente (por coincidencia de asunto o por la cabecera interna `X-Entity-Ref-ID: fertil-...`) y extrae el correo fallido.
+3. Analiza el código fuente de los últimos 200 mensajes de rebote, identifica la campaña correspondiente (por coincidencia de asunto o por la cabecera interna `X-Entity-Ref-ID`) y extrae el correo fallido.
 4. Clasifica el código técnico SMTP en un motivo legible en español y actualiza el registro en `historial_envios` al estado `REBOTADO`:
    - `5.1.1` / *User unknown* → **"El correo no existe: La cuenta fue eliminada o está mal escrita"**
    - `5.2.2` / *Quota exceeded* → **"Buzón lleno: El destinatario no tiene espacio disponible para recibir correos"**
@@ -202,7 +202,7 @@ La aplicación cuenta con tres vistas principales accesibles desde la barra late
 
 1. **Dashboard Visual (Público):**
    - Selector de filtro global por campaña o vista histórica acumulada.
-   - Tarjetas de resumen KPI: *Clics Totales*, *Campañas con Tráfico* y *Director / Enlace más visto*.
+   - Tarjetas de resumen KPI: *Clics Totales*, *Campañas con Tráfico* y *Enlace más visitado*.
    - Gráfico de barras horizontal (*Top 7 enlaces más visitados*) y gráfico circular de distribución de tráfico por campaña.
 2. **Tablas de Datos (Público):**
    - **Resumen por Campaña:** Tabla desplegable (acordeón) que muestra el total de clics por campaña y desglosa cuántos clics tuvo cada URL.
@@ -213,7 +213,7 @@ La aplicación cuenta con tres vistas principales accesibles desde la barra late
    - **Cómo desbloquear el Modo Admin:**
      - Haciendo **5 clics rápidos consecutivos** sobre el logo **"MailingPro"** en la esquina superior izquierda, o
      - Presionando el atajo de teclado **`Ctrl + Shift + M`**.
-   - Se abrirá un modal solicitando la clave configurada en `ADMIN_SECRET`. Una vez validada, se almacena en `localStorage` (`fertil_admin_key`) y habilita el formulario de campaña, el gestor de contactos y la exportación del reporte profesional de envíos y rebotes.
+   - Se abrirá un modal solicitando la clave configurada en `ADMIN_SECRET`. Una vez validada, se almacena en `localStorage` y habilita el formulario de campaña, el gestor de contactos y la exportación del reporte profesional de envíos y rebotes.
 
 ---
 
@@ -233,12 +233,12 @@ EMAIL_USER=tu_correo@tudominio.com
 EMAIL_PASS=xxxx xxxx xxxx xxxx
 
 # Nombre visible del remitente en los correos y página de baja
-SENDER_NAME=FERTIL
+SENDER_NAME=MailingPro
 
 # URL pública base del servidor (usada para construir los enlaces de /track y /unsubscribe)
 BASE_URL=https://tu-dominio-o-servidor.com
 
-# Clave secreta para desbloquear el Modo Administrador en el Frontend (por defecto: fertil2026)
+# Clave secreta para desbloquear el Modo Administrador en el Frontend
 ADMIN_SECRET=tu_clave_secreta_admin
 ```
 
